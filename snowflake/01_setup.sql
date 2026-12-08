@@ -1,0 +1,45 @@
+-- Week 5, step 1: isolated objects for RetailBench in the corporate account (or the fallback trial).
+-- Run as a role allowed to create databases, warehouses and resource monitors (often ACCOUNTADMIN or SYSADMIN;
+-- the resource monitor needs ACCOUNTADMIN). Ask your Snowflake admin to run this file if you lack the rights.
+-- Public TPC-DS data only. Do not grant this role access to any other database.
+
+USE ROLE ACCOUNTADMIN;
+
+-- 1. Cost guardrail first: 10 credits a month, notify at 50% and 80%, suspend at 100%.
+CREATE OR REPLACE RESOURCE MONITOR RETAILBENCH_RM
+  WITH CREDIT_QUOTA = 10
+  FREQUENCY = MONTHLY
+  START_TIMESTAMP = IMMEDIATELY
+  TRIGGERS ON 50 PERCENT DO NOTIFY
+           ON 80 PERCENT DO NOTIFY
+           ON 100 PERCENT DO SUSPEND;
+
+-- 2. Smallest warehouse, suspends after 60 seconds idle.
+CREATE WAREHOUSE IF NOT EXISTS RETAILBENCH_WH
+  WAREHOUSE_SIZE = XSMALL
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE
+  RESOURCE_MONITOR = RETAILBENCH_RM;
+
+-- 3. Database, schemas and a dedicated role.
+CREATE DATABASE IF NOT EXISTS RETAILBENCH COMMENT = 'Public TPC-DS benchmark data only';
+CREATE SCHEMA IF NOT EXISTS RETAILBENCH.TPCDS;
+CREATE SCHEMA IF NOT EXISTS RETAILBENCH.AGENTS;
+
+CREATE ROLE IF NOT EXISTS RETAILBENCH_ROLE;
+GRANT USAGE, OPERATE ON WAREHOUSE RETAILBENCH_WH TO ROLE RETAILBENCH_ROLE;
+GRANT USAGE ON DATABASE RETAILBENCH TO ROLE RETAILBENCH_ROLE;
+GRANT ALL ON SCHEMA RETAILBENCH.TPCDS TO ROLE RETAILBENCH_ROLE;
+GRANT ALL ON SCHEMA RETAILBENCH.AGENTS TO ROLE RETAILBENCH_ROLE;
+GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE RETAILBENCH_ROLE;
+GRANT DATABASE ROLE SNOWFLAKE.CORTEX_AGENT_USER TO ROLE RETAILBENCH_ROLE;
+-- Replace <your_user> with your Snowflake user name:
+GRANT ROLE RETAILBENCH_ROLE TO USER <your_user>;
+
+-- 4. Check that Cortex AI features can run in this region (see the week 5 guide).
+SHOW PARAMETERS LIKE 'CORTEX_ENABLED_CROSS_REGION' IN ACCOUNT;
+
+-- 5. After each session: how many credits did RetailBench use? (data can lag a few hours)
+-- SELECT * FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+--   WHERE WAREHOUSE_NAME = 'RETAILBENCH_WH' ORDER BY START_TIME DESC LIMIT 20;

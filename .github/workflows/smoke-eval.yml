@@ -1,0 +1,36 @@
+# Week 9: run a 20-question smoke eval for Agent C on every pull request.
+# Repository secrets needed: ANTHROPIC_API_KEY, BRAINTRUST_API_KEY.
+name: smoke-eval
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: pytest -q tests
+
+  smoke-eval:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository  # secrets are not available on forks
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      BRAINTRUST_API_KEY: ${{ secrets.BRAINTRUST_API_KEY }}
+      CLAUDE_MODEL: claude-sonnet-5-5   # cheaper model for CI; the paper uses the main model
+      AGENT: C
+      LIMIT: "20"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python data/generate_tpcds.py --sf 0.1 --no-parquet
+      - run: python testset/build_gold.py testset/testset_v1.yaml
+      - run: python eval/bt_eval.py
+        env: { TESTSET: testset/testset_v1.gold.json }

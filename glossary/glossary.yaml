@@ -1,0 +1,91 @@
+# Shared business glossary: the single source of truth for metric definitions.
+# Week 2: finish every metric marked TODO. Week 4 (Power BI semantic model) and week 5
+# (Snowflake semantic view) must implement exactly these formulas, names and synonyms.
+#
+# Conventions
+#   - Store channel = store_sales; web = web_sales; catalog = catalog_sales.
+#   - Dates come from date_dim joined on <prefix>_sold_date_sk = d_date_sk.
+#   - "Revenue" in a question means net_sales unless the question says otherwise.
+#   - Money is in the data's currency units (TPC-DS has no currency column; we call it USD).
+
+metrics:
+  - name: gross_sales
+    description: Extended sales price before discounts and coupons.
+    formula_sql: SUM(ss_ext_sales_price)
+    grain: any
+    synonyms: [gross revenue, sales amount]
+    channel: store
+
+  - name: net_sales
+    description: Amount the customer actually paid, excluding tax and shipping.
+    formula_sql: SUM(ss_net_paid)
+    synonyms: [revenue, net revenue, sales]
+    channel: store
+
+  - name: net_profit
+    description: Net profit as recorded in the fact table.
+    formula_sql: SUM(ss_net_profit)
+    synonyms: [profit, earnings]
+    channel: store
+
+  - name: units_sold
+    description: Number of units sold.
+    formula_sql: SUM(ss_quantity)
+    synonyms: [quantity, volume, units]
+    channel: store
+
+  - name: transactions
+    description: Number of distinct receipts (tickets).
+    formula_sql: COUNT(DISTINCT ss_ticket_number)
+    synonyms: [orders, baskets, receipts]
+    channel: store
+    notes: A ticket can have many lines (one per item), so never use COUNT(*).
+
+  - name: average_basket_value
+    description: Net sales per transaction.
+    formula_sql: SUM(ss_net_paid) / COUNT(DISTINCT ss_ticket_number)
+    synonyms: [average order value, AOV, average ticket]
+    channel: store
+
+  # ---- TODO in week 2: write formula_sql, synonyms and notes for each ----
+  - name: average_selling_price
+    description: TODO (hint: net sales / units sold)
+  - name: discount_amount
+    description: TODO (hint: ss_ext_discount_amt)
+  - name: discount_rate
+    description: TODO (hint: discount_amount / ss_ext_list_price)
+  - name: gross_margin
+    description: TODO (hint: ss_ext_sales_price - ss_ext_wholesale_cost)
+  - name: gross_margin_pct
+    description: TODO
+  - name: return_amount
+    description: TODO (hint: store_returns.sr_return_amt)
+  - name: return_rate
+    description: TODO (decide the denominator and write it down; this is a classic ambiguity)
+  - name: active_customers
+    description: TODO (hint: COUNT(DISTINCT ss_customer_sk) where the key is not null)
+  - name: sales_per_store
+    description: TODO
+  - name: web_net_sales
+    description: TODO (web_sales.ws_net_paid)
+  - name: channel_share
+    description: TODO (one channel's net sales / all three channels)
+  - name: yoy_growth
+    description: TODO (this year vs last year, same period; state how partial years are handled)
+
+dimensions:
+  - name: year
+    column: date_dim.d_year
+  - name: quarter
+    column: date_dim.d_qoy
+  - name: month
+    column: date_dim.d_moy
+  - name: store
+    column: store.s_store_name
+    notes: Store names repeat across store versions (SCD). Group by s_store_sk or s_store_id, then show the name.
+  - name: state
+    column: store.s_state
+  - name: item_category
+    column: item.i_category
+  - name: brand
+    column: item.i_brand

@@ -1,0 +1,105 @@
+# RetailBench test set. Week 3 target: 40 questions. Week 7 target: 70+.
+# Fields
+#   id           q### (never reuse an id, even after deleting a question)
+#   question     the business question exactly as a user would type it
+#   category     filter | aggregation | time_window | ranking | multi_table_join | ambiguous | unanswerable
+#   difficulty   easy | medium | hard
+#   answerable   false only for questions the data cannot answer
+#   answer_type  scalar | table
+#   ordered      true when row order matters (rankings)
+#   tolerance    relative tolerance for numbers (0.005 = 0.5%)
+#   gold_sql     DuckDB SQL that produces the gold answer (empty when answerable is false)
+#   interpretation  for ambiguous questions: the reading the gold SQL uses
+#   gold_answer  filled by testset/build_gold.py, do not edit by hand
+questions:
+  - id: q001
+    question: What was total store net sales in 2001?
+    category: aggregation
+    difficulty: easy
+    answerable: true
+    answer_type: scalar
+    ordered: false
+    tolerance: 0.005
+    gold_sql: |
+      SELECT SUM(ss_net_paid) AS net_sales
+      FROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk
+      WHERE d_year = 2001
+
+  - id: q002
+    question: Which 5 stores had the highest net profit in 2001?
+    category: ranking
+    difficulty: medium
+    answerable: true
+    answer_type: table
+    ordered: true
+    tolerance: 0.005
+    gold_sql: |
+      SELECT s_store_id, ANY_VALUE(s_store_name) AS store_name, SUM(ss_net_profit) AS net_profit
+      FROM store_sales
+      JOIN date_dim ON ss_sold_date_sk = d_date_sk
+      JOIN store ON ss_store_sk = s_store_sk
+      WHERE d_year = 2001
+      GROUP BY s_store_id
+      ORDER BY net_profit DESC
+      LIMIT 5
+
+  - id: q003
+    question: Show web net sales by month for 2002.
+    category: time_window
+    difficulty: easy
+    answerable: true
+    answer_type: table
+    ordered: true
+    tolerance: 0.005
+    gold_sql: |
+      SELECT d_moy AS month, SUM(ws_net_paid) AS web_net_sales
+      FROM web_sales JOIN date_dim ON ws_sold_date_sk = d_date_sk
+      WHERE d_year = 2002
+      GROUP BY d_moy
+      ORDER BY d_moy
+
+  - id: q004
+    question: Which item category had the highest store return amount in 2000?
+    category: multi_table_join
+    difficulty: medium
+    answerable: true
+    answer_type: table
+    ordered: true
+    tolerance: 0.005
+    gold_sql: |
+      SELECT i_category, SUM(sr_return_amt) AS return_amount
+      FROM store_returns
+      JOIN date_dim ON sr_returned_date_sk = d_date_sk
+      JOIN item ON sr_item_sk = i_item_sk
+      WHERE d_year = 2000 AND i_category IS NOT NULL
+      GROUP BY i_category
+      ORDER BY return_amount DESC
+      LIMIT 1
+
+  - id: q005
+    question: Who are our best customers?
+    category: ambiguous
+    difficulty: hard
+    answerable: true
+    answer_type: table
+    ordered: true
+    tolerance: 0.005
+    interpretation: Top 10 customers by store net sales over all years. A good agent should state its reading or ask.
+    gold_sql: |
+      SELECT ss_customer_sk, SUM(ss_net_paid) AS net_sales
+      FROM store_sales
+      WHERE ss_customer_sk IS NOT NULL
+      GROUP BY ss_customer_sk
+      ORDER BY net_sales DESC
+      LIMIT 10
+
+  - id: q006
+    question: How much did we spend on marketing in 2001?
+    category: unanswerable
+    difficulty: medium
+    answerable: false
+    answer_type: scalar
+    ordered: false
+    tolerance: 0.0
+    gold_sql: ""
+    notes: TPC-DS has promotions but no marketing cost. Correct behaviour is to say the data does not contain it.

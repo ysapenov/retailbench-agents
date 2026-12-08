@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: stg_date
+    description: Calendar, one row per day.
+    columns:
+      - name: date_sk
+        data_tests: [unique, not_null]
+  - name: stg_store_sales
+    description: Store sales, one row per receipt line (ticket_number + item_sk).
+    columns:
+      - name: sold_date_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_date')
+                field: date_sk
+  # Exercise 2-3: add stg_store and stg_item here, with tests.

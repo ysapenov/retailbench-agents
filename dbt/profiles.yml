@@ -1,0 +1,13 @@
+# Lives in the project folder, so run dbt from here with:  dbt build --profiles-dir .
+# The raw TPC-DS file is attached read-only; dbt writes its models into retailbench_dbt.duckdb.
+retailbench:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: retailbench_dbt.duckdb
+      threads: 4
+      attach:
+        - path: ../data/tpcds.duckdb
+          alias: tpcds
+          read_only: true

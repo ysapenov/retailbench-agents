@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: tpcds
+    database: tpcds
+    schema: main
+    tables:
+      - name: store_sales
+      - name: store_returns
+      - name: web_sales
+      - name: date_dim
+      - name: store
+      - name: item
+      - name: customer

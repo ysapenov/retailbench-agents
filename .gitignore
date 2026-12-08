@@ -1,3 +1,14 @@
+.venv/
+__pycache__/
+.env
+*.duckdb
+*.duckdb.wal
+data/parquet/
+results/raw/
+.pytest_cache/
+.DS_Store
+# Never commit anything from an employer environment
+private/
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/
