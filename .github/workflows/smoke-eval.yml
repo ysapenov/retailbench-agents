@@ -30,7 +30,22 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python data/generate_tpcds.py --sf 0.1 --no-parquet
-      - run: python testset/build_gold.py testset/testset_v1.yaml
-      - run: python eval/bt_eval.py
-        env: { TESTSET: testset/testset_v1.gold.json }
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ] || [ -z "$BRAINTRUST_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY or BRAINTRUST_API_KEY not set; skipping the smoke eval."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        run: python data/generate_tpcds.py --sf 0.1 --no-parquet
+      # Uses v1 once it exists (week 7), v0 until then.
+      - if: steps.secrets.outputs.ok == 'true'
+        run: |
+          TS=testset/testset_v1.yaml; [ -f "$TS" ] || TS=testset/testset_v0.yaml
+          echo "TESTSET=${TS%.yaml}.gold.json" >> "$GITHUB_ENV"
+          python testset/build_gold.py "$TS"
+      - if: steps.secrets.outputs.ok == 'true'
+        run: python eval/bt_eval.py

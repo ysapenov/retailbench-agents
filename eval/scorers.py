@@ -28,7 +28,11 @@ def _close(a, b, tol: float) -> bool:
 
 def _numeric_cols(rows):
     """Keep only numeric values from each row, so column order and label columns don't matter."""
-    return [[v for v in r if isinstance(v, (int, float))] for r in rows]
+    return [[v for v in r if _is_num(v)] for r in rows]
+
+
+def _is_num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)  # True/False are ints in Python
 
 
 def result_match(output: dict, expected: dict) -> float | None:
@@ -55,7 +59,7 @@ def numeric_match(output: dict, expected: dict) -> float | None:
     if not expected.get("answerable", True):
         return None
     gold = (expected.get("gold_answer") or {}).get("rows") or []
-    targets = [v for r in gold for v in r if isinstance(v, (int, float))][:20]
+    targets = [v for r in gold for v in r if _is_num(v)][:20]
     if not targets:
         return None
     text = output.get("answer") or ""

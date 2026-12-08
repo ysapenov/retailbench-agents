@@ -90,7 +90,7 @@ def ask(question: str, verbose: bool = True) -> dict:
         usage["output_tokens"] += response.usage.output_tokens
 
         if response.stop_reason == "refusal":
-            return {"answer": "[refused]", "sql": sql_log, "usage": usage, "latency_s": time.time() - t0}
+            return {"answer": "[refused]", "sql": sql_log, "usage": usage, "latency_s": round(time.time() - t0, 2)}
 
         # Always append the full content (it may include thinking blocks).
         messages.append({"role": "assistant", "content": response.content})
@@ -112,7 +112,8 @@ def ask(question: str, verbose: bool = True) -> dict:
         # All results for one assistant turn go back in ONE user message.
         messages.append({"role": "user", "content": tool_results})
 
-    return {"answer": "[stopped: too many steps]", "sql": sql_log, "usage": usage, "latency_s": time.time() - t0}
+    return {"answer": "[stopped: too many steps]", "sql": sql_log, "usage": usage,
+            "latency_s": round(time.time() - t0, 2)}
 
 
 if __name__ == "__main__":
