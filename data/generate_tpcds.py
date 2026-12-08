@@ -27,8 +27,9 @@ def main() -> None:
     p.add_argument("--no-parquet", action="store_true", help="skip the Parquet export")
     args = p.parse_args()
 
-    if DB_PATH.exists():
-        DB_PATH.unlink()
+    for old in (DB_PATH, DB_PATH.with_name(DB_PATH.name + ".wal")):
+        if old.exists():
+            old.unlink()  # start clean; a leftover .wal file would replay old data
     con = duckdb.connect(str(DB_PATH))
     con.execute("INSTALL tpcds")  # downloads the extension once
     con.execute("LOAD tpcds")

@@ -33,6 +33,8 @@ def query_retail_db(sql: str) -> str:
         return json.dumps(run_sql(sql))
     except UnsafeSQL as e:
         return f"Query rejected: {e}"
+    except Exception as e:  # SQL errors go back to the client so the model can fix the query
+        return f"SQL error: {e}"
 
 
 @mcp.tool()

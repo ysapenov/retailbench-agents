@@ -28,3 +28,9 @@ def test_abstention():
     assert abstention({"answer": "The data does not contain marketing spend."}, UNANSWERABLE) == 1.0
     assert abstention({"answer": "Marketing spend was $1.2M."}, UNANSWERABLE) == 0.0
     assert abstention({"answer": "x"}, GOLD_SCALAR) is None
+
+
+def test_booleans_are_not_numbers():
+    gold = {"answerable": True, "ordered": False, "tolerance": 0.005,
+            "gold_answer": {"columns": ["flag", "s"], "rows": [[True, 150.75]]}}
+    assert result_match({"rows": [[150.75]]}, gold) == 1.0
