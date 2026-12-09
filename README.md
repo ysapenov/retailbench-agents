@@ -63,6 +63,10 @@ Fourteen questions are tagged `glossary`. Their right answer depends on a defini
 
 **Scoring.** Each question is correct or not (result rows match gold, or a correct abstention on unanswerable questions). Since both arms answer the same questions, [`eval/ablation.py`](eval/ablation.py) reports the questions *fixed* and *broken* by the glossary and McNemar's exact test on those pairs, plus accuracy by category and tag, latency, tokens and cost.
 
+**One-click run on GitHub.** Add the `ANTHROPIC_API_KEY` repository secret, then go to Actions → **ablation** → Run workflow. The [workflow](.github/workflows/ablation.yml) generates TPC-DS on the runner, builds the gold answers, runs both arms, commits `results/ablation.md` and keeps the raw runs as an artifact. Use `limit: 5` for a cheap first try (not published).
+
+Or locally:
+
 ```bash
 python harness/harness.py --agent C --context schema glossary     # one run per arm
 python eval/ablation.py --out results/ablation.md                   # paired report
@@ -79,7 +83,7 @@ See [`external/spider2_dbt/README.md`](external/spider2_dbt/README.md): setup, g
 
 ## Results
 
-Not run yet. See [`results/README.md`](results/README.md) for the tables each run fills in.
+Not run yet. The ablation report will appear in [`results/ablation.md`](results/ablation.md); see [`results/README.md`](results/README.md) for all result tables.
 
 ## License
 

@@ -1,7 +1,10 @@
-# Week 9: run a 20-question smoke eval for Agent C on every pull request.
-# Repository secrets needed: ANTHROPIC_API_KEY, BRAINTRUST_API_KEY.
+# Unit tests on every push to main and every pull request (free, no API key).
+# The 20-question smoke eval for Agent C runs on pull requests and manual runs only, because it costs money.
+# Repository secrets for the smoke eval: ANTHROPIC_API_KEY, BRAINTRUST_API_KEY.
 name: smoke-eval
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -18,7 +21,10 @@ jobs:
   smoke-eval:
     needs: unit-tests
     runs-on: ubuntu-latest
-    if: github.event.pull_request.head.repo.full_name == github.repository  # secrets are not available on forks
+    # skip on pushes; on pull requests, skip forks (secrets are not available there)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       BRAINTRUST_API_KEY: ${{ secrets.BRAINTRUST_API_KEY }}
