@@ -29,7 +29,7 @@ from claude_agent_sdk import (
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(__file__))
-from agent_c_messages import SYSTEM  # same instructions as version 0  # noqa: E402
+from context import build_system  # same instructions as version 0  # noqa: E402
 from sql_tools import UnsafeSQL, describe_schema, run_sql  # noqa: E402
 
 load_dotenv()
@@ -56,10 +56,11 @@ async def run_sql_tool(args: dict[str, Any]) -> dict[str, Any]:
 retail_server = create_sdk_mcp_server(name="retail", version="0.1.0", tools=[run_sql_tool])
 
 
-async def ask(question: str, verbose: bool = True) -> dict:
+async def ask(question: str, verbose: bool = True, context_mode: str | None = None) -> dict:
+    """context_mode: 'schema' or 'glossary' (see context.py); defaults to $CONTEXT_MODE or 'schema'."""
     options = ClaudeAgentOptions(
         model=MODEL,
-        system_prompt=SYSTEM.format(schema=describe_schema()),
+        system_prompt=build_system(context_mode, schema=describe_schema()),
         mcp_servers={"retail": retail_server},
         tools=[],  # no built-in tools
         allowed_tools=["mcp__retail__run_sql"],

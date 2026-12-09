@@ -6,8 +6,10 @@ Every agent implements the same interface:  ask(question) -> dict with
 Usage:
     python harness/harness.py --agent C --testset testset/testset_v0.gold.json
     python harness/harness.py --agent A B C --limit 5
+    python harness/harness.py --agent C --context schema glossary   # semantic-layer ablation
 
-Writes results/raw/<agent>_<timestamp>.jsonl (git-ignored) and prints a quick score summary.
+Writes results/raw/<agent>[-<context>]_<timestamp>.jsonl (git-ignored) and prints a quick score summary.
+--context only applies to Agent C: A and B carry their own semantic model on their platform.
 """
 from __future__ import annotations
 
@@ -35,13 +37,13 @@ def rows_from_sql(sql_list: list[str]) -> list | None:
         return None
 
 
-async def ask_agent(agent: str, question: str) -> dict:
+async def ask_agent(agent: str, question: str, context_mode: str | None = None) -> dict:
     t0 = time.time()
     try:
         if agent == "C":
             from agent_c_sdk import ask
 
-            r = await ask(question, verbose=False)
+            r = await ask(question, verbose=False, context_mode=context_mode)
             usage = r.get("usage") or {}
             r.update(
                 rows=rows_from_sql(r.get("sql", [])),
@@ -65,29 +67,31 @@ async def ask_agent(agent: str, question: str) -> dict:
     return r
 
 
-async def run(agents: list[str], testset: Path, limit: int | None) -> None:
+async def run(agents: list[str], testset: Path, limit: int | None, contexts: list[str] | None = None) -> None:
     gold = json.loads(testset.read_text(encoding="utf-8"))[:limit]
     out_dir = ROOT / "results" / "raw"
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
 
-    for agent in agents:
-        path = out_dir / f"{agent}_{stamp}.jsonl"
+    runs = [(a, c) for a in agents for c in ((contexts or [None]) if a == "C" else [None])]
+    for agent, ctx in runs:
+        label = f"{agent}-{ctx}" if ctx else agent
+        path = out_dir / f"{label}_{stamp}.jsonl"
         totals: dict[str, list[float]] = {}
         with path.open("w", encoding="utf-8") as f:
             for q in gold:
-                r = await ask_agent(agent, q["question"])
-                rec = {"agent": agent, "qid": q["id"], "question": q["question"], **r}
+                r = await ask_agent(agent, q["question"], context_mode=ctx)
+                rec = {"agent": agent, "context_mode": ctx, "qid": q["id"], "question": q["question"], **r}
                 for s in scorers.ALL:
                     v = s(rec, q)
                     rec[s.__name__] = v
                     if v is not None:
                         totals.setdefault(s.__name__, []).append(v)
                 f.write(json.dumps(rec, default=str) + "\n")
-                print(f"{agent} {q['id']} result_match={rec['result_match']} numeric={rec['numeric_match']} "
+                print(f"{label} {q['id']} result_match={rec['result_match']} numeric={rec['numeric_match']} "
                       f"{rec.get('latency_s')}s {'ERR ' + rec['error'] if rec.get('error') else ''}")
         summary = {k: round(sum(v) / len(v), 3) for k, v in totals.items()}
-        print(f"== Agent {agent}: {summary} -> {path}")
+        print(f"== Agent {label}: {summary} -> {path}")
 
 
 if __name__ == "__main__":
@@ -95,5 +99,7 @@ if __name__ == "__main__":
     p.add_argument("--agent", nargs="+", default=["C"], choices=["A", "B", "C"])
     p.add_argument("--testset", default=str(ROOT / "testset" / "testset_v0.gold.json"))
     p.add_argument("--limit", type=int)
+    p.add_argument("--context", nargs="+", choices=["schema", "glossary"],
+                   help="Agent C context modes to run (one run per mode)")
     a = p.parse_args()
-    asyncio.run(run(a.agent, Path(a.testset), a.limit))
+    asyncio.run(run(a.agent, Path(a.testset), a.limit, a.context))

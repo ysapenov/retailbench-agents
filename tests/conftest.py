@@ -6,7 +6,7 @@ import duckdb
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "agents"), str(ROOT / "eval"), str(ROOT / "testset")]
+sys.path[:0] = [str(ROOT / "agents"), str(ROOT / "eval"), str(ROOT / "testset"), str(ROOT / "harness")]
 
 
 @pytest.fixture()

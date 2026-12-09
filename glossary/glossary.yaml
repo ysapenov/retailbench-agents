@@ -1,5 +1,5 @@
 # Shared business glossary: the single source of truth for metric definitions.
-# Week 2: finish every metric marked TODO. Week 4 (Power BI semantic model) and week 5
+# Week 4 (Power BI semantic model) and week 5
 # (Snowflake semantic view) must implement exactly these formulas, names and synonyms.
 #
 # Conventions
@@ -47,31 +47,95 @@ metrics:
     synonyms: [average order value, AOV, average ticket]
     channel: store
 
-  # ---- TODO in week 2: write formula_sql, synonyms and notes for each ----
   - name: average_selling_price
-    description: TODO (hint: net sales / units sold)
+    description: Net sales per unit sold.
+    formula_sql: SUM(ss_net_paid) / NULLIF(SUM(ss_quantity), 0)
+    synonyms: [ASP, average price, price per unit]
+    channel: store
+
   - name: discount_amount
-    description: TODO (hint: ss_ext_discount_amt)
+    description: Discount given on store sales lines.
+    formula_sql: SUM(ss_ext_discount_amt)
+    synonyms: [discounts, markdowns, discount value]
+    channel: store
+
   - name: discount_rate
-    description: TODO (hint: discount_amount / ss_ext_list_price)
+    description: Discount amount as a share of list value.
+    formula_sql: SUM(ss_ext_discount_amt) / NULLIF(SUM(ss_ext_list_price), 0)
+    synonyms: [discount percent, markdown rate]
+    channel: store
+
   - name: gross_margin
-    description: TODO (hint: ss_ext_sales_price - ss_ext_wholesale_cost)
+    description: Sales value minus the wholesale cost of the units sold.
+    formula_sql: SUM(ss_ext_sales_price - ss_ext_wholesale_cost)
+    synonyms: [gross profit, margin dollars]
+    channel: store
+    notes: Not the same as net_profit, which also includes discounts, coupons and other costs.
+
   - name: gross_margin_pct
-    description: TODO
+    description: Gross margin as a share of sales value.
+    formula_sql: SUM(ss_ext_sales_price - ss_ext_wholesale_cost) / NULLIF(SUM(ss_ext_sales_price), 0)
+    synonyms: [margin percent, margin rate, GM%]
+    channel: store
+
   - name: return_amount
-    description: TODO (hint: store_returns.sr_return_amt)
+    description: Value of store returns, dated by the return date.
+    formula_sql: SUM(sr_return_amt)
+    synonyms: [returns, refunds, returned sales]
+    channel: store
+    notes: Join store_returns to date_dim on sr_returned_date_sk = d_date_sk.
+
   - name: return_rate
-    description: TODO (decide the denominator and write it down; this is a classic ambiguity)
+    description: Store return amount in a period divided by store gross sales in the same period.
+    formula_sql: SUM(sr_return_amt) / NULLIF(SUM(ss_ext_sales_price), 0)
+    synonyms: [returns percent, return ratio]
+    channel: store
+    notes: >
+      Compute the two sums separately (returns by sr_returned_date_sk, sales by ss_sold_date_sk) and divide;
+      never join store_returns to store_sales line by line for this ratio, it multiplies rows.
+      Value-based, not unit-based, unless the question says units.
+
   - name: active_customers
-    description: TODO (hint: COUNT(DISTINCT ss_customer_sk) where the key is not null)
+    description: Distinct known customers with at least one store purchase in the period.
+    formula_sql: COUNT(DISTINCT ss_customer_sk) FILTER (WHERE ss_customer_sk IS NOT NULL)
+    synonyms: [customers, buying customers, unique customers, shoppers]
+    channel: store
+
   - name: sales_per_store
-    description: TODO
+    description: Store net sales divided by the number of stores that had sales in the period.
+    formula_sql: SUM(ss_net_paid) / NULLIF(COUNT(DISTINCT ss_store_sk), 0)
+    synonyms: [average sales per store, revenue per store]
+    channel: store
+
   - name: web_net_sales
-    description: TODO (web_sales.ws_net_paid)
+    description: Amount web customers paid, excluding tax and shipping.
+    formula_sql: SUM(ws_net_paid)
+    synonyms: [online sales, online revenue, web revenue, ecommerce sales]
+    channel: web
+    notes: Dates join on ws_sold_date_sk = d_date_sk.
+
+  - name: catalog_net_sales
+    description: Amount catalog customers paid, excluding tax and shipping.
+    formula_sql: SUM(cs_net_paid)
+    synonyms: [catalog revenue, mail order sales]
+    channel: catalog
+    notes: Dates join on cs_sold_date_sk = d_date_sk.
+
   - name: channel_share
-    description: TODO (one channel's net sales / all three channels)
+    description: One channel's net sales divided by the net sales of all three channels in the same period.
+    formula_sql: channel net_paid / (SUM(ss_net_paid) + SUM(ws_net_paid) + SUM(cs_net_paid))
+    synonyms: [share of sales, channel mix]
+    channel: all
+    notes: Aggregate each channel separately (each with its own date join), then divide. Never join the fact tables to each other.
+
   - name: yoy_growth
-    description: TODO (this year vs last year, same period; state how partial years are handled)
+    description: (This year's value - last year's value) / last year's value, for the same months.
+    formula_sql: (value_year_n - value_year_n_minus_1) / NULLIF(value_year_n_minus_1, 0)
+    synonyms: [year over year, YoY, annual growth]
+    channel: any
+    notes: >
+      TPC-DS sales run from 1998 to early 2003; 2003 is a partial year, so compare full calendar years
+      1998-2002 unless the question names specific months, in which case compare the same months.
 
 dimensions:
   - name: year

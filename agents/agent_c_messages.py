@@ -20,21 +20,12 @@ import anthropic
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(__file__))
+from context import build_system  # noqa: E402
 from sql_tools import UnsafeSQL, describe_schema, run_sql  # noqa: E402
 
 load_dotenv()
 MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
 MAX_STEPS = 8
-
-SYSTEM = """You are a retail data analyst. Answer business questions by querying a DuckDB database
-with the TPC-DS retail schema. Use the run_sql tool; never guess numbers.
-Rules:
-- DuckDB SQL dialect. Join fact tables to date_dim on *_sold_date_sk = d_date_sk for dates.
-- If the question is ambiguous or cannot be answered from the schema, say so instead of guessing.
-- Finish with a short answer, then a line 'SQL:' followed by the final query you relied on.
-
-Schema (table(columns)):
-{schema}"""
 
 TOOLS = [
     {
@@ -66,9 +57,10 @@ def execute_tool(name: str, tool_input: dict) -> tuple[str, bool]:
         return f"SQL error: {e}", True
 
 
-def ask(question: str, verbose: bool = True) -> dict:
+def ask(question: str, verbose: bool = True, context_mode: str | None = None) -> dict:
+    """context_mode: 'schema' or 'glossary' (see context.py); defaults to $CONTEXT_MODE or 'schema'."""
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
-    system = SYSTEM.format(schema=describe_schema())
+    system = build_system(context_mode, schema=describe_schema())
     messages = [{"role": "user", "content": question}]
     sql_log, usage = [], {"input_tokens": 0, "output_tokens": 0}
     t0 = time.time()
