@@ -12,3 +12,6 @@ private/
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/
+
+# Spider 2.0-DBT runs (DuckDB copies, traces)
+external/spider2_dbt/runs/
