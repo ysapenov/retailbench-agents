@@ -1,0 +1,592 @@
+# RetailBench semantic model in Apache Ossie (incubating) format: https://ossie.apache.org/
+#
+# Target: this file is the single source of truth for both platforms.
+#   Fabric / Power BI  <- ossie-microsoft export   (apache/ossie-converters, microsoft/)
+#   Snowflake          <- SYSTEM$CREATE_SEMANTIC_VIEW_FROM_OSSIE_YAML
+# See semantic/README.md for the steps and the known converter gaps.
+#
+# Built from glossary/glossary.yaml (same metric names, descriptions and synonyms; tests/test_ossie_model.py
+# keeps them in sync). Two glossary metrics are not here: channel_share and yoy_growth are a share and a
+# time comparison, not plain aggregates, so they stay as glossary notes for now.
+#
+# Spec version: 0.2.0.dev0 is what the Microsoft converter writes (Sep 2026). Snowflake's guide then
+# accepted 0.1.1. Check both before week 4: https://github.com/apache/ossie/blob/main/core-spec/spec.md
+# Only the ANSI_SQL dialect is filled in. Adding the DAX dialect by hand is a week 4 exercise.
+
+version: 0.2.0.dev0
+name: retailbench
+description: 'RetailBench: TPC-DS retail metrics shared by the Fabric semantic model and the Snowflake semantic
+  view.'
+ai_context:
+  instructions: '"Revenue" means net_sales unless the question says otherwise. Money is in the data''s currency
+    units (called USD). Each fact table joins date_dim on its own date key; never join fact tables to each other.'
+datasets:
+  - name: store_sales
+    source: RETAILBENCH.TPCDS.STORE_SALES
+    description: 'Store sales fact: one row per item on a receipt (ticket).'
+    fields:
+      - name: ss_sold_date_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_sold_date_sk
+        datatype: Integer
+      - name: ss_store_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_store_sk
+        datatype: Integer
+      - name: ss_item_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_item_sk
+        datatype: Integer
+      - name: ss_customer_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_customer_sk
+        datatype: Integer
+      - name: ss_ticket_number
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_ticket_number
+        datatype: Integer
+        description: Receipt number; one ticket has many lines.
+      - name: ss_quantity
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_quantity
+        datatype: Integer
+      - name: ss_ext_sales_price
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_ext_sales_price
+        datatype: Decimal
+      - name: ss_ext_list_price
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_ext_list_price
+        datatype: Decimal
+      - name: ss_ext_wholesale_cost
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_ext_wholesale_cost
+        datatype: Decimal
+      - name: ss_ext_discount_amt
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_ext_discount_amt
+        datatype: Decimal
+      - name: ss_net_paid
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_net_paid
+        datatype: Decimal
+      - name: ss_net_profit
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ss_net_profit
+        datatype: Decimal
+  - name: store_returns
+    source: RETAILBENCH.TPCDS.STORE_RETURNS
+    description: Store returns fact, dated by the return date.
+    fields:
+      - name: sr_returned_date_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: sr_returned_date_sk
+        datatype: Integer
+      - name: sr_store_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: sr_store_sk
+        datatype: Integer
+      - name: sr_item_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: sr_item_sk
+        datatype: Integer
+      - name: sr_return_amt
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: sr_return_amt
+        datatype: Decimal
+  - name: web_sales
+    source: RETAILBENCH.TPCDS.WEB_SALES
+    description: 'Web sales fact: one row per item on a web order.'
+    fields:
+      - name: ws_sold_date_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ws_sold_date_sk
+        datatype: Integer
+      - name: ws_item_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ws_item_sk
+        datatype: Integer
+      - name: ws_net_paid
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: ws_net_paid
+        datatype: Decimal
+  - name: catalog_sales
+    source: RETAILBENCH.TPCDS.CATALOG_SALES
+    description: 'Catalog sales fact: one row per item on a catalog order.'
+    fields:
+      - name: cs_sold_date_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: cs_sold_date_sk
+        datatype: Integer
+      - name: cs_item_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: cs_item_sk
+        datatype: Integer
+      - name: cs_net_paid
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: cs_net_paid
+        datatype: Decimal
+  - name: date_dim
+    source: RETAILBENCH.TPCDS.DATE_DIM
+    primary_key:
+      - d_date_sk
+    description: Calendar, one row per day. TPC-DS sales run from 1998 to early 2003; 2003 is partial.
+    fields:
+      - name: d_date_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: d_date_sk
+        datatype: Integer
+      - name: d_date
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: d_date
+        datatype: Date
+        dimension:
+          is_time: true
+        label: Date
+      - name: d_year
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: d_year
+        datatype: Integer
+        dimension:
+          is_time: false
+        label: Year
+        description: Calendar year
+        ai_context:
+          synonyms:
+            - year
+            - calendar year
+      - name: d_qoy
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: d_qoy
+        datatype: Integer
+        dimension:
+          is_time: false
+        label: Quarter
+        description: Quarter 1-4
+        ai_context:
+          synonyms:
+            - quarter
+      - name: d_moy
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: d_moy
+        datatype: Integer
+        dimension:
+          is_time: false
+        label: Month
+        description: Month 1-12
+        ai_context:
+          synonyms:
+            - month
+  - name: store
+    source: RETAILBENCH.TPCDS.STORE
+    primary_key:
+      - s_store_sk
+    description: 'Stores. Slowly changing: several rows (versions) per store id.'
+    ai_context:
+      instructions: Store names repeat across store versions. Group by s_store_id, then show the name.
+    fields:
+      - name: s_store_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: s_store_sk
+        datatype: Integer
+      - name: s_store_id
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: s_store_id
+        datatype: String
+        dimension:
+          is_time: false
+        label: Store ID
+        description: Business key of the store; group by this, not the name
+      - name: s_store_name
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: s_store_name
+        datatype: String
+        dimension:
+          is_time: false
+        label: Store name
+        ai_context:
+          synonyms:
+            - store
+      - name: s_state
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: s_state
+        datatype: String
+        dimension:
+          is_time: false
+        label: State
+  - name: item
+    source: RETAILBENCH.TPCDS.ITEM
+    primary_key:
+      - i_item_sk
+    description: Products.
+    fields:
+      - name: i_item_sk
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: i_item_sk
+        datatype: Integer
+      - name: i_category
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: i_category
+        datatype: String
+        dimension:
+          is_time: false
+        label: Category
+        ai_context:
+          synonyms:
+            - product category
+            - department
+      - name: i_brand
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: i_brand
+        datatype: String
+        dimension:
+          is_time: false
+        label: Brand
+relationships:
+  - name: store_sales_to_date_dim
+    from: store_sales
+    to: date_dim
+    from_columns:
+      - ss_sold_date_sk
+    to_columns:
+      - d_date_sk
+  - name: store_sales_to_store
+    from: store_sales
+    to: store
+    from_columns:
+      - ss_store_sk
+    to_columns:
+      - s_store_sk
+  - name: store_sales_to_item
+    from: store_sales
+    to: item
+    from_columns:
+      - ss_item_sk
+    to_columns:
+      - i_item_sk
+  - name: store_returns_to_date_dim
+    from: store_returns
+    to: date_dim
+    from_columns:
+      - sr_returned_date_sk
+    to_columns:
+      - d_date_sk
+  - name: store_returns_to_store
+    from: store_returns
+    to: store
+    from_columns:
+      - sr_store_sk
+    to_columns:
+      - s_store_sk
+  - name: store_returns_to_item
+    from: store_returns
+    to: item
+    from_columns:
+      - sr_item_sk
+    to_columns:
+      - i_item_sk
+  - name: web_sales_to_date_dim
+    from: web_sales
+    to: date_dim
+    from_columns:
+      - ws_sold_date_sk
+    to_columns:
+      - d_date_sk
+  - name: web_sales_to_item
+    from: web_sales
+    to: item
+    from_columns:
+      - ws_item_sk
+    to_columns:
+      - i_item_sk
+  - name: catalog_sales_to_date_dim
+    from: catalog_sales
+    to: date_dim
+    from_columns:
+      - cs_sold_date_sk
+    to_columns:
+      - d_date_sk
+  - name: catalog_sales_to_item
+    from: catalog_sales
+    to: item
+    from_columns:
+      - cs_item_sk
+    to_columns:
+      - i_item_sk
+metrics:
+  - name: gross_sales
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_ext_sales_price)
+    description: Extended sales price before discounts and coupons.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - gross revenue
+        - sales amount
+  - name: net_sales
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_net_paid)
+    description: Amount the customer actually paid, excluding tax and shipping.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - revenue
+        - net revenue
+        - sales
+  - name: net_profit
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_net_profit)
+    description: Net profit as recorded in the fact table.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - profit
+        - earnings
+  - name: units_sold
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_quantity)
+    description: Number of units sold.
+    datatype: Integer
+    ai_context:
+      synonyms:
+        - quantity
+        - volume
+        - units
+  - name: transactions
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: COUNT(DISTINCT store_sales.ss_ticket_number)
+    description: Number of distinct receipts (tickets).
+    datatype: Integer
+    ai_context:
+      synonyms:
+        - orders
+        - baskets
+        - receipts
+      instructions: A ticket can have many lines (one per item), so never use COUNT(*).
+  - name: average_basket_value
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_net_paid) / COUNT(DISTINCT store_sales.ss_ticket_number)
+    description: Net sales per transaction.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - average order value
+        - AOV
+        - average ticket
+  - name: average_selling_price
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_net_paid) / NULLIF(SUM(store_sales.ss_quantity), 0)
+    description: Net sales per unit sold.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - ASP
+        - average price
+        - price per unit
+  - name: discount_amount
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_ext_discount_amt)
+    description: Discount given on store sales lines.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - discounts
+        - markdowns
+        - discount value
+  - name: discount_rate
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_ext_discount_amt) / NULLIF(SUM(store_sales.ss_ext_list_price), 0)
+    description: Discount amount as a share of list value.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - discount percent
+        - markdown rate
+  - name: gross_margin
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_ext_sales_price - store_sales.ss_ext_wholesale_cost)
+    description: Sales value minus the wholesale cost of the units sold.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - gross profit
+        - margin dollars
+      instructions: Not the same as net_profit, which also includes discounts, coupons and other costs.
+  - name: gross_margin_pct
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_ext_sales_price - store_sales.ss_ext_wholesale_cost) / NULLIF(SUM(store_sales.ss_ext_sales_price),
+            0)
+    description: Gross margin as a share of sales value.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - margin percent
+        - margin rate
+        - GM%
+  - name: return_amount
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_returns.sr_return_amt)
+    description: Value of store returns, dated by the return date.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - returns
+        - refunds
+        - returned sales
+      instructions: Join store_returns to date_dim on sr_returned_date_sk = d_date_sk.
+  - name: return_rate
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_returns.sr_return_amt) / NULLIF(SUM(store_sales.ss_ext_sales_price), 0)
+    description: Store return amount in a period divided by store gross sales in the same period.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - returns percent
+        - return ratio
+      instructions: Compute the two sums separately (returns by sr_returned_date_sk, sales by ss_sold_date_sk) and
+        divide; never join store_returns to store_sales line by line for this ratio, it multiplies rows. Value-based,
+        not unit-based, unless the question says units.
+  - name: active_customers
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: COUNT(DISTINCT store_sales.ss_customer_sk)
+    description: Distinct known customers with at least one store purchase in the period.
+    datatype: Integer
+    ai_context:
+      synonyms:
+        - customers
+        - buying customers
+        - unique customers
+        - shoppers
+  - name: sales_per_store
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(store_sales.ss_net_paid) / NULLIF(COUNT(DISTINCT store_sales.ss_store_sk), 0)
+    description: Store net sales divided by the number of stores that had sales in the period.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - average sales per store
+        - revenue per store
+  - name: web_net_sales
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(web_sales.ws_net_paid)
+    description: Amount web customers paid, excluding tax and shipping.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - online sales
+        - online revenue
+        - web revenue
+        - ecommerce sales
+      instructions: Dates join on ws_sold_date_sk = d_date_sk.
+  - name: catalog_net_sales
+    expression:
+      dialects:
+        - dialect: ANSI_SQL
+          expression: SUM(catalog_sales.cs_net_paid)
+    description: Amount catalog customers paid, excluding tax and shipping.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+        - catalog revenue
+        - mail order sales
+      instructions: Dates join on cs_sold_date_sk = d_date_sk.

@@ -14,8 +14,9 @@ Label every wrong answer with exactly one primary type. Add a secondary type onl
 | F8 | false_answer_unanswerable | Answered a question the data cannot answer | made up marketing spend |
 | F9 | formatting_only | Right number, but the scorer missed it (rounding, units) | 1.2M vs 1,203,442 |
 | F10 | gold_error | The gold answer itself is wrong; fix the test set and log it | |
+| F11 | semantic_drift | The platform's converted definition differs from the Ossie model (see `results/parity.md`) | return_rate converted to BLANK() or joined line by line |
 
-F9 and F10 are not agent failures: report them separately. F10 counts feed the annotation-error audit in the paper.
+F9, F10 and F11 are not agent failures: report them separately. F10 counts feed the annotation-error audit in the paper.
 
 ## Counts (fill in)
 

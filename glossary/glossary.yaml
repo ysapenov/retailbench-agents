@@ -1,6 +1,7 @@
-# Shared business glossary: the single source of truth for metric definitions.
-# Week 4 (Power BI semantic model) and week 5
-# (Snowflake semantic view) must implement exactly these formulas, names and synonyms.
+# Shared business glossary: metric definitions in plain words, used as Agent C's "glossary" context.
+# semantic/retailbench.ossie.yaml holds the same metrics in Apache Ossie format and is what the
+# Power BI semantic model (week 4) and the Snowflake semantic view (week 5) are generated from.
+# tests/test_ossie_model.py checks that both files keep the same names, synonyms and values.
 #
 # Conventions
 #   - Store channel = store_sales; web = web_sales; catalog = catalog_sales.
