@@ -1,10 +1,12 @@
 # RetailBench-Agents
 
-One retail test set, two enterprise data agents, one evaluation harness.
+[![smoke-eval](https://github.com/ysapenov/retailbench-agents/actions/workflows/smoke-eval.yml/badge.svg)](https://github.com/ysapenov/retailbench-agents/actions/workflows/smoke-eval.yml)
 
-This project compares a **Microsoft Fabric data agent** (Agent A) and a **Snowflake Cortex Agent** (Agent B)
-on the same business questions over the public **TPC-DS** retail schema, with a **Claude Agent SDK** baseline
-(Agent C). Every run is a **Braintrust** experiment.
+One retail test set, three data agents, one evaluation harness.
+
+This project compares two enterprise data agents, a **Microsoft Fabric data agent** (Agent A) and a
+**Snowflake Cortex Agent** (Agent B), with a **Claude Agent SDK** baseline (Agent C), on the same business
+questions over the public **TPC-DS** retail schema. Every run is a **Braintrust** experiment.
 
 It runs three experiments on top of that harness:
 
@@ -16,26 +18,26 @@ It runs three experiments on top of that harness:
 
 ## Layout
 
-| Path | What it holds | Week |
+| Path | What it holds | Status |
 |---|---|---|
-| `data/generate_tpcds.py` | Generates TPC-DS with DuckDB, exports Parquet, writes `data/schema.md` | 1 |
-| `agents/agent_c_messages.py` | Agent C v0: a hand-written tool-use loop on the Claude API | 1 |
-| `agents/agent_c_sdk.py` | Agent C v1: the same agent on the Claude Agent SDK | 2 |
-| `agents/mcp_server.py` | Standalone MCP server (stdio) for Claude Code and the MCP Inspector | 2, 11 |
-| `agents/sql_tools.py` | Read-only SQL tool shared by Agent C versions | 1-2 |
-| `agents/context.py` | What Agent C knows up front: `schema` or `glossary` mode (the ablation's variable) | 2, 7 |
-| `glossary/glossary.yaml` | Shared metric definitions (names, formulas, synonyms) | 2 |
-| `semantic/retailbench.ossie.yaml` | The same metrics as one Apache Ossie model: the source for both platforms | 3-5 |
-| `testset/` | Questions, gold SQL, gold answers, tags | 3, 7 |
-| `agents/agent_a_fabric.py` | Calls the published Fabric data agent through MCP | 4 |
-| `snowflake/*.sql` | Database, role, warehouse, resource monitor, semantic view, MCP server | 5-6 |
-| `agents/agent_b_snowflake.py` | Calls the Cortex Agent through the Snowflake-managed MCP server | 6 |
-| `harness/harness.py` | One interface for A, B and C; saves answer, SQL, latency, tokens | 6 |
-| `eval/` | Scorers, the Braintrust eval and `ablation.py` (paired comparison, McNemar exact test) | 7-8 |
-| `eval/ossie_parity.py`, `eval/consistency.py` | Metric parity across converted layers; A-vs-B answer agreement | 9 |
-| `external/spider2_dbt/` | Spider 2.0-DBT runner with a tool-policy hook, and scoring with the official matcher | 10-11 |
-| `dbt/` | dbt-duckdb project + 10 hands-on exercises with solutions | 9-10 |
-| `.github/workflows/smoke-eval.yml` | 20-question smoke eval on every pull request | 9 |
+| `data/generate_tpcds.py` | Generates TPC-DS with DuckDB, exports Parquet, writes `data/schema.md` | Code |
+| `agents/agent_c_messages.py` | Agent C v0: a hand-written tool-use loop on the Claude API | Code + tests |
+| `agents/agent_c_sdk.py` | Agent C v1: the same agent on the Claude Agent SDK | Code |
+| `agents/mcp_server.py` | Standalone MCP server (stdio) for Claude Code and the MCP Inspector | Code + tests |
+| `agents/sql_tools.py` | Read-only SQL tool shared by Agent C versions | Code + tests |
+| `agents/context.py` | What Agent C knows up front: `schema` or `glossary` mode (the ablation's variable) | Code + tests |
+| `glossary/glossary.yaml` | Shared metric definitions (names, formulas, synonyms) | 19 metrics |
+| `semantic/retailbench.ossie.yaml` | The same metrics as one Apache Ossie model: the source for both platforms | Model + tests |
+| `testset/` | Questions, gold SQL, gold answers, tags | v0: 30 questions, gold SQL checked in CI |
+| `agents/agent_a_fabric.py` | Calls the published Fabric data agent through MCP | Code |
+| `snowflake/*.sql` | Database, role, warehouse, resource monitor, semantic view, MCP server | Code |
+| `agents/agent_b_snowflake.py` | Calls the Cortex Agent through the Snowflake-managed MCP server | Code |
+| `harness/harness.py` | One interface for A, B and C; saves answer, SQL, latency, tokens | Code + tests |
+| `eval/` | Scorers, the Braintrust eval and `ablation.py` (paired comparison, McNemar exact test) | Code + tests |
+| `eval/ossie_parity.py`, `eval/consistency.py` | Metric parity across converted layers; A-vs-B answer agreement | Code + tests |
+| `external/spider2_dbt/` | Spider 2.0-DBT runner with a tool-policy hook, and scoring with the official matcher | Code + tests |
+| `dbt/` | dbt-duckdb project + 10 hands-on exercises with solutions | Project + exercises |
+| `.github/workflows/smoke-eval.yml` | 20-question smoke eval on every pull request | Workflow ready; runs once API keys are added as secrets |
 
 ## Quick start
 
