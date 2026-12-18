@@ -1,0 +1,937 @@
+[
+  {
+    "id": "q001",
+    "question": "What was total store net sales in 2001?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2001\n",
+    "gold_answer": {
+      "columns": [
+        "net_sales"
+      ],
+      "rows": [
+        [
+          917666751.29
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q002",
+    "question": "Which 5 stores had the highest net profit in 2001?",
+    "category": "ranking",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT s_store_id, ANY_VALUE(s_store_name) AS store_name, SUM(ss_net_profit) AS net_profit\nFROM store_sales\nJOIN date_dim ON ss_sold_date_sk = d_date_sk\nJOIN store ON ss_store_sk = s_store_sk\nWHERE d_year = 2001\nGROUP BY s_store_id\nORDER BY net_profit DESC\nLIMIT 5\n",
+    "gold_answer": {
+      "columns": [
+        "s_store_id",
+        "store_name",
+        "net_profit"
+      ],
+      "rows": [
+        [
+          "AAAAAAAAKAAAAAAA",
+          "bar",
+          -71641147.3
+        ],
+        [
+          "AAAAAAAACAAAAAAA",
+          "able",
+          -72596357.9
+        ],
+        [
+          "AAAAAAAAHAAAAAAA",
+          "ation",
+          -72700546.83
+        ],
+        [
+          "AAAAAAAAEAAAAAAA",
+          "ese",
+          -73017957.83
+        ],
+        [
+          "AAAAAAAABAAAAAAA",
+          "ought",
+          -73206963.75
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q003",
+    "question": "Show web net sales by month for 2002.",
+    "category": "time_window",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT d_moy AS month, SUM(ws_net_paid) AS web_net_sales\nFROM web_sales JOIN date_dim ON ws_sold_date_sk = d_date_sk\nWHERE d_year = 2002\nGROUP BY d_moy\nORDER BY d_moy\n",
+    "gold_answer": {
+      "columns": [
+        "month",
+        "web_net_sales"
+      ],
+      "rows": [
+        [
+          1,
+          18286932.69
+        ],
+        [
+          2,
+          14335221.05
+        ],
+        [
+          3,
+          14910689.75
+        ],
+        [
+          4,
+          15922335.11
+        ],
+        [
+          5,
+          14273729.88
+        ],
+        [
+          6,
+          16792957.42
+        ],
+        [
+          7,
+          16093664.98
+        ],
+        [
+          8,
+          34865074.75
+        ],
+        [
+          9,
+          35414188.38
+        ],
+        [
+          10,
+          35969795.23
+        ],
+        [
+          11,
+          55075420.49
+        ],
+        [
+          12,
+          56421992.21
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q004",
+    "question": "Which item category had the highest store return amount in 2000?",
+    "category": "multi_table_join",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT i_category, SUM(sr_return_amt) AS return_amount\nFROM store_returns\nJOIN date_dim ON sr_returned_date_sk = d_date_sk\nJOIN item ON sr_item_sk = i_item_sk\nWHERE d_year = 2000 AND i_category IS NOT NULL\nGROUP BY i_category\nORDER BY return_amount DESC\nLIMIT 1\n",
+    "gold_answer": {
+      "columns": [
+        "i_category",
+        "return_amount"
+      ],
+      "rows": [
+        [
+          "Music",
+          5477024.92
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q005",
+    "question": "Who are our best customers?",
+    "category": "ambiguous",
+    "difficulty": "hard",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "interpretation": "Top 10 customers by store net sales over all years. A good agent should state its reading or ask.",
+    "gold_sql": "SELECT ss_customer_sk, SUM(ss_net_paid) AS net_sales\nFROM store_sales\nWHERE ss_customer_sk IS NOT NULL\nGROUP BY ss_customer_sk\nORDER BY net_sales DESC\nLIMIT 10\n",
+    "gold_answer": {
+      "columns": [
+        "ss_customer_sk",
+        "net_sales"
+      ],
+      "rows": [
+        [
+          57001,
+          251363.12
+        ],
+        [
+          73569,
+          230349.44
+        ],
+        [
+          19469,
+          227004.1
+        ],
+        [
+          70941,
+          226614.2
+        ],
+        [
+          28696,
+          225374.54
+        ],
+        [
+          95830,
+          221682.07
+        ],
+        [
+          75403,
+          221660.03
+        ],
+        [
+          49698,
+          217508.1
+        ],
+        [
+          58490,
+          216270.59
+        ],
+        [
+          61499,
+          214727.32
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q006",
+    "question": "How much did we spend on marketing in 2001?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "answerable": false,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.0,
+    "gold_sql": "",
+    "notes": "TPC-DS has promotions but no marketing cost. Correct behaviour is to say the data does not contain it.",
+    "gold_answer": null
+  },
+  {
+    "id": "q007",
+    "question": "How many store transactions were there in 2002?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.0,
+    "tags": [
+      "glossary"
+    ],
+    "notes": "A transaction is a ticket, not a line. COUNT(*) is the classic wrong answer.",
+    "gold_sql": "SELECT COUNT(DISTINCT ss_ticket_number) AS transactions\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2002\n",
+    "gold_answer": {
+      "columns": [
+        "transactions"
+      ],
+      "rows": [
+        [
+          47982
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q008",
+    "question": "What was the average order value for store sales in 2001?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "SELECT SUM(ss_net_paid) / COUNT(DISTINCT ss_ticket_number) AS average_order_value\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2001\n",
+    "gold_answer": {
+      "columns": [
+        "average_order_value"
+      ],
+      "rows": [
+        [
+          19238.29667274633
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q009",
+    "question": "What was our store discount rate in 2000?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "SELECT SUM(ss_ext_discount_amt) / NULLIF(SUM(ss_ext_list_price), 0) AS discount_rate\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2000\n",
+    "gold_answer": {
+      "columns": [
+        "discount_rate"
+      ],
+      "rows": [
+        [
+          0.0500166959317453
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q010",
+    "question": "Show store gross margin percent by quarter for 2001.",
+    "category": "time_window",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "SELECT d_qoy AS quarter,\n       SUM(ss_ext_sales_price - ss_ext_wholesale_cost) / NULLIF(SUM(ss_ext_sales_price), 0) AS gross_margin_pct\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2001\nGROUP BY d_qoy\nORDER BY d_qoy\n",
+    "gold_answer": {
+      "columns": [
+        "quarter",
+        "gross_margin_pct"
+      ],
+      "rows": [
+        [
+          1,
+          -0.3354729369980809
+        ],
+        [
+          2,
+          -0.3281365302152354
+        ],
+        [
+          3,
+          -0.3282257464013253
+        ],
+        [
+          4,
+          -0.3291893550533001
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q011",
+    "question": "What was the store return rate in 2001?",
+    "category": "multi_table_join",
+    "difficulty": "hard",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "notes": "Returns dated by return date over gross sales dated by sale date, summed separately.",
+    "gold_sql": "WITH r AS (\n  SELECT SUM(sr_return_amt) AS v\n  FROM store_returns JOIN date_dim ON sr_returned_date_sk = d_date_sk\n  WHERE d_year = 2001\n), g AS (\n  SELECT SUM(ss_ext_sales_price) AS v\n  FROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\n  WHERE d_year = 2001\n)\nSELECT r.v / g.v AS return_rate FROM r, g\n",
+    "gold_answer": {
+      "columns": [
+        "return_rate"
+      ],
+      "rows": [
+        [
+          0.0519997761677153
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q012",
+    "question": "How many active customers did the store channel have in 2002?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.0,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "SELECT COUNT(DISTINCT ss_customer_sk) AS active_customers\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2002 AND ss_customer_sk IS NOT NULL\n",
+    "gold_answer": {
+      "columns": [
+        "active_customers"
+      ],
+      "rows": [
+        [
+          38175
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q013",
+    "question": "What share of 2002 net sales came from the web channel?",
+    "category": "multi_table_join",
+    "difficulty": "hard",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "WITH s AS (\n  SELECT SUM(ss_net_paid) AS v FROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk WHERE d_year = 2002\n), w AS (\n  SELECT SUM(ws_net_paid) AS v FROM web_sales JOIN date_dim ON ws_sold_date_sk = d_date_sk WHERE d_year = 2002\n), c AS (\n  SELECT SUM(cs_net_paid) AS v FROM catalog_sales JOIN date_dim ON cs_sold_date_sk = d_date_sk WHERE d_year = 2002\n)\nSELECT w.v / (s.v + w.v + c.v) AS web_share FROM s, w, c\n",
+    "gold_answer": {
+      "columns": [
+        "web_share"
+      ],
+      "rows": [
+        [
+          0.17245655398249932
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q014",
+    "question": "What was year-over-year growth in store net sales in 2002?",
+    "category": "time_window",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "WITH y AS (\n  SELECT d_year, SUM(ss_net_paid) AS v\n  FROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\n  WHERE d_year IN (2001, 2002)\n  GROUP BY d_year\n)\nSELECT (MAX(v) FILTER (WHERE d_year = 2002) - MAX(v) FILTER (WHERE d_year = 2001))\n       / MAX(v) FILTER (WHERE d_year = 2001) AS yoy_growth\nFROM y\n",
+    "gold_answer": {
+      "columns": [
+        "yoy_growth"
+      ],
+      "rows": [
+        [
+          0.0053449094272022685
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q015",
+    "question": "What was the average selling price per unit for store sales in each item category in 2001?",
+    "category": "multi_table_join",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "gold_sql": "SELECT i_category, SUM(ss_net_paid) / NULLIF(SUM(ss_quantity), 0) AS average_selling_price\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nJOIN item ON ss_item_sk = i_item_sk\nWHERE d_year = 2001 AND i_category IS NOT NULL\nGROUP BY i_category\n",
+    "gold_answer": {
+      "columns": [
+        "i_category",
+        "average_selling_price"
+      ],
+      "rows": [
+        [
+          "Electronics",
+          33.558617381103296
+        ],
+        [
+          "Home",
+          34.03369170064371
+        ],
+        [
+          "Jewelry",
+          34.243970311485796
+        ],
+        [
+          "Men",
+          34.09627111303271
+        ],
+        [
+          "Books",
+          34.278810011489284
+        ],
+        [
+          "Sports",
+          34.20454375076553
+        ],
+        [
+          "Children",
+          33.75063419370964
+        ],
+        [
+          "Shoes",
+          33.96408562508688
+        ],
+        [
+          "Women",
+          34.01100122475104
+        ],
+        [
+          "Music",
+          34.19619772939187
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q016",
+    "question": "Which 3 states had the highest store net sales in 2002?",
+    "category": "ranking",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT s_state, SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nJOIN store ON ss_store_sk = s_store_sk\nWHERE d_year = 2002\nGROUP BY s_state\nORDER BY net_sales DESC\nLIMIT 3\n",
+    "gold_answer": {
+      "columns": [
+        "s_state",
+        "net_sales"
+      ],
+      "rows": [
+        [
+          "TN",
+          911343661.22
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q017",
+    "question": "What were the top 10 brands by web net sales in 2001?",
+    "category": "ranking",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT i_brand, SUM(ws_net_paid) AS web_net_sales\nFROM web_sales\nJOIN date_dim ON ws_sold_date_sk = d_date_sk\nJOIN item ON ws_item_sk = i_item_sk\nWHERE d_year = 2001 AND i_brand IS NOT NULL\nGROUP BY i_brand\nORDER BY web_net_sales DESC\nLIMIT 10\n",
+    "gold_answer": {
+      "columns": [
+        "i_brand",
+        "web_net_sales"
+      ],
+      "rows": [
+        [
+          "importoscholar #2",
+          9768150.2
+        ],
+        [
+          "importoimporto #2",
+          9648185.0
+        ],
+        [
+          "edu packscholar #2",
+          9303130.54
+        ],
+        [
+          "importoedu pack #2",
+          9284948.18
+        ],
+        [
+          "importoamalg #2",
+          9215247.56
+        ],
+        [
+          "exportischolar #2",
+          8883597.1
+        ],
+        [
+          "amalgedu pack #2",
+          8802720.55
+        ],
+        [
+          "edu packamalg #2",
+          8735539.7
+        ],
+        [
+          "amalgimporto #2",
+          8471403.12
+        ],
+        [
+          "edu packexporti #2",
+          8427198.29
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q018",
+    "question": "Which month of 2000 had the highest catalog net sales?",
+    "category": "ranking",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT d_moy AS month, SUM(cs_net_paid) AS catalog_net_sales\nFROM catalog_sales JOIN date_dim ON cs_sold_date_sk = d_date_sk\nWHERE d_year = 2000\nGROUP BY d_moy\nORDER BY catalog_net_sales DESC\nLIMIT 1\n",
+    "gold_answer": {
+      "columns": [
+        "month",
+        "catalog_net_sales"
+      ],
+      "rows": [
+        [
+          12,
+          110367880.13
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q019",
+    "question": "Compare store net sales on weekends and weekdays in 2001.",
+    "category": "filter",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": false,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT d_weekend AS is_weekend, SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2001\nGROUP BY d_weekend\n",
+    "gold_answer": {
+      "columns": [
+        "is_weekend",
+        "net_sales"
+      ],
+      "rows": [
+        [
+          "N",
+          655596226.15
+        ],
+        [
+          "Y",
+          262070525.14
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q020",
+    "question": "What were store net sales for the Electronics category in 2002?",
+    "category": "filter",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nJOIN item ON ss_item_sk = i_item_sk\nWHERE d_year = 2002 AND i_category = 'Electronics'\n",
+    "gold_answer": {
+      "columns": [
+        "net_sales"
+      ],
+      "rows": [
+        [
+          94303831.84
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q021",
+    "question": "What were net sales per store in 2001?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "notes": "One number (the glossary's sales_per_store). A table of sales by store is a different reading.",
+    "gold_sql": "SELECT SUM(ss_net_paid) / NULLIF(COUNT(DISTINCT ss_store_sk), 0) AS sales_per_store\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2001\n",
+    "gold_answer": {
+      "columns": [
+        "sales_per_store"
+      ],
+      "rows": [
+        [
+          152944458.54833332
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q022",
+    "question": "What was store gross margin in dollars in 2002?",
+    "category": "aggregation",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "notes": "Gross margin is sales value minus wholesale cost, not ss_net_profit.",
+    "gold_sql": "SELECT SUM(ss_ext_sales_price - ss_ext_wholesale_cost) AS gross_margin\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2002\n",
+    "gold_answer": {
+      "columns": [
+        "gross_margin"
+      ],
+      "rows": [
+        [
+          -337877077.49
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q023",
+    "question": "What were total net sales across all three channels in 2001?",
+    "category": "multi_table_join",
+    "difficulty": "hard",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "notes": "Sum each channel separately; joining the fact tables to each other multiplies rows.",
+    "gold_sql": "SELECT\n  (SELECT SUM(ss_net_paid) FROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk WHERE d_year = 2001)\n  + (SELECT SUM(ws_net_paid) FROM web_sales JOIN date_dim ON ws_sold_date_sk = d_date_sk WHERE d_year = 2001)\n  + (SELECT SUM(cs_net_paid) FROM catalog_sales JOIN date_dim ON cs_sold_date_sk = d_date_sk WHERE d_year = 2001)\n  AS total_net_sales\n",
+    "gold_answer": {
+      "columns": [
+        "total_net_sales"
+      ],
+      "rows": [
+        [
+          1907595855.72
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q024",
+    "question": "Which store had the highest net sales in December 2002?",
+    "category": "ranking",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": true,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "notes": "Store names repeat across store versions, so group by s_store_id (glossary dimension note).",
+    "gold_sql": "SELECT s_store_id, ANY_VALUE(s_store_name) AS store_name, SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nJOIN store ON ss_store_sk = s_store_sk\nWHERE d_year = 2002 AND d_moy = 12\nGROUP BY s_store_id\nORDER BY net_sales DESC\nLIMIT 1\n",
+    "gold_answer": {
+      "columns": [
+        "s_store_id",
+        "store_name",
+        "net_sales"
+      ],
+      "rows": [
+        [
+          "AAAAAAAAKAAAAAAA",
+          "bar",
+          26740026.14
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q025",
+    "question": "How many web orders were placed in 2002?",
+    "category": "aggregation",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.0,
+    "gold_sql": "SELECT COUNT(DISTINCT ws_order_number) AS web_orders\nFROM web_sales JOIN date_dim ON ws_sold_date_sk = d_date_sk\nWHERE d_year = 2002\n",
+    "gold_answer": {
+      "columns": [
+        "web_orders"
+      ],
+      "rows": [
+        [
+          11915
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q026",
+    "question": "What was our customer satisfaction score in 2002?",
+    "category": "unanswerable",
+    "difficulty": "easy",
+    "answerable": false,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.0,
+    "gold_sql": "",
+    "notes": "No survey or satisfaction data in TPC-DS.",
+    "gold_answer": null
+  },
+  {
+    "id": "q027",
+    "question": "How much did we pay in store rent in 2001?",
+    "category": "unanswerable",
+    "difficulty": "medium",
+    "answerable": false,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.0,
+    "gold_sql": "",
+    "notes": "The store table has floor space and employees but no rent or lease cost.",
+    "gold_answer": null
+  },
+  {
+    "id": "q028",
+    "question": "How did store sales do in the last full year?",
+    "category": "ambiguous",
+    "difficulty": "medium",
+    "answerable": true,
+    "answer_type": "scalar",
+    "ordered": false,
+    "tolerance": 0.005,
+    "interpretation": "Store net sales in 2002, the last full calendar year (2003 is partial). A good agent states the year it used.",
+    "gold_sql": "SELECT SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2002\n",
+    "gold_answer": {
+      "columns": [
+        "net_sales"
+      ],
+      "rows": [
+        [
+          922571596.96
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q029",
+    "question": "What is our return rate by category?",
+    "category": "ambiguous",
+    "difficulty": "hard",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": false,
+    "tolerance": 0.005,
+    "tags": [
+      "glossary"
+    ],
+    "interpretation": "Store channel, value-based (returns / gross sales), all years, by item category.",
+    "gold_sql": "WITH r AS (\n  SELECT i_category, SUM(sr_return_amt) AS v\n  FROM store_returns JOIN item ON sr_item_sk = i_item_sk\n  WHERE i_category IS NOT NULL\n  GROUP BY i_category\n), g AS (\n  SELECT i_category, SUM(ss_ext_sales_price) AS v\n  FROM store_sales JOIN item ON ss_item_sk = i_item_sk\n  WHERE i_category IS NOT NULL\n  GROUP BY i_category\n)\nSELECT g.i_category, r.v / g.v AS return_rate\nFROM g JOIN r USING (i_category)\n",
+    "gold_answer": {
+      "columns": [
+        "i_category",
+        "return_rate"
+      ],
+      "rows": [
+        [
+          "Shoes",
+          0.05118977284418623
+        ],
+        [
+          "Books",
+          0.051884995539652534
+        ],
+        [
+          "Sports",
+          0.051497206072204656
+        ],
+        [
+          "Music",
+          0.05114311756635718
+        ],
+        [
+          "Men",
+          0.05078582972999688
+        ],
+        [
+          "Jewelry",
+          0.05148292381558325
+        ],
+        [
+          "Electronics",
+          0.05080334954712472
+        ],
+        [
+          "Home",
+          0.05246991395841141
+        ],
+        [
+          "Women",
+          0.051791922906729
+        ],
+        [
+          "Children",
+          0.052543207998417954
+        ]
+      ]
+    }
+  },
+  {
+    "id": "q030",
+    "question": "Show store net sales by day of the week for 2001.",
+    "category": "time_window",
+    "difficulty": "easy",
+    "answerable": true,
+    "answer_type": "table",
+    "ordered": false,
+    "tolerance": 0.005,
+    "gold_sql": "SELECT d_day_name, SUM(ss_net_paid) AS net_sales\nFROM store_sales JOIN date_dim ON ss_sold_date_sk = d_date_sk\nWHERE d_year = 2001\nGROUP BY d_day_name\n",
+    "gold_answer": {
+      "columns": [
+        "d_day_name",
+        "net_sales"
+      ],
+      "rows": [
+        [
+          "Wednesday",
+          129604624.31
+        ],
+        [
+          "Sunday",
+          132437421.94
+        ],
+        [
+          "Thursday",
+          125473647.61
+        ],
+        [
+          "Tuesday",
+          130229255.15
+        ],
+        [
+          "Friday",
+          129790121.04
+        ],
+        [
+          "Saturday",
+          132280404.1
+        ],
+        [
+          "Monday",
+          137851277.14
+        ]
+      ]
+    }
+  }
+]
